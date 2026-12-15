@@ -2,7 +2,7 @@
 
 Personal portfolio of Bonnie Ferdinand Akbar, built with Astro, Tailwind CSS and GSAP.
 
-Live at https://bonnieferdinand.github.io/portfolio/
+Live at https://bonnieferdinand.com
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-The site opens at http://localhost:4321/portfolio/.
+The site opens at http://localhost:4321.
 
 ## Edit content
 

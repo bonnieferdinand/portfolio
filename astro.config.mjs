@@ -3,10 +3,9 @@ import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import icon from "astro-icon";
 
-// Served by GitHub Pages from the "portfolio" repo, so every URL lives under /portfolio.
+// Served by GitHub Pages on the custom domain bonnieferdinand.com, at the root.
 export default defineConfig({
-  site: "https://bonnieferdinand.github.io",
-  base: "/portfolio",
+  site: "https://bonnieferdinand.com",
   integrations: [icon()],
   vite: {
     plugins: [tailwindcss()],
