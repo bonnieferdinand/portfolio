@@ -1,0 +1,163 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-peach: var(--peach);
+  --color-peach-soft: var(--peach-soft);
+  --color-tag: var(--tag);
+  --color-tag-ink: var(--tag-ink);
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --bg: #ffffff;
+  --surface: #fff5ec;
+  --ink: #1f2a36;
+  --muted: #56616d;
+  --line: #eadcd0;
+  --brand: #c8102e;
+  --brand-ink: #b20f29;
+  --peach: #ffb37c;
+  --peach-soft: #ffe6d1;
+  --tag: #ffe0c2;
+  --tag-ink: #7a3510;
+  --frame: #ffffff;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #141012;
+  --surface: #1f1719;
+  --ink: #f6eee9;
+  --muted: #b9aca6;
+  --line: #3a2e30;
+  --brand: #e8213f;
+  --brand-ink: #ff7a8a;
+  --peach: #ffb37c;
+  --peach-soft: #3a2519;
+  --tag: #3b261b;
+  --tag-ink: #ffcaa1;
+  --frame: #fbf7f4;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    @apply bg-bg text-ink antialiased;
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply min-h-dvh overflow-x-clip;
+  }
+  ::selection {
+    background: var(--peach);
+    color: #1f2a36;
+  }
+  a[href],
+  button:not(:disabled),
+  summary,
+  label[for],
+  [role="button"],
+  [role="switch"] {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand-ink);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+  img {
+    max-width: 100%;
+    height: auto;
+  }
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-[1240px] px-5 sm:px-8 lg:px-12;
+  }
+
+  /* The red dot from the logo mark closes every section heading. */
+  .dot::after {
+    content: "";
+    display: inline-block;
+    width: 0.2em;
+    height: 0.2em;
+    margin-left: 0.06em;
+    border-radius: 999px;
+    background: radial-gradient(circle at 32% 30%, #ff8a9a 0%, #e8213f 45%, #9e0b23 100%);
+    vertical-align: baseline;
+  }
+
+  .btn {
+    @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl px-6 text-[0.95rem] font-semibold transition-[transform,background-color,box-shadow,color] duration-300 ease-(--ease-out-soft);
+  }
+  .btn-primary {
+    @apply text-white;
+    background: linear-gradient(135deg, #d4143a 0%, #a50d27 100%);
+    box-shadow: 0 10px 24px -12px rgb(200 16 46 / 0.6);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 16px 30px -12px rgb(200 16 46 / 0.75);
+  }
+  .btn-primary:active {
+    transform: scale(0.97);
+  }
+  /* GSAP owns the transform on magnetic buttons, so CSS must not transition it. */
+  .btn.is-magnetic {
+    transition-property: background-color, box-shadow, color;
+  }
+  .btn-ghost {
+    @apply border border-line text-ink;
+  }
+  .btn-ghost:hover {
+    @apply border-ink/40 bg-surface;
+  }
+  .btn-ghost:active {
+    transform: scale(0.97);
+  }
+
+  .tag {
+    @apply inline-flex items-center rounded-full bg-tag px-3 py-1 text-xs font-medium text-tag-ink;
+  }
+
+  .link-underline {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+    transition: background-size 0.35s var(--ease-out-soft);
+  }
+  .link-underline:hover {
+    background-size: 100% 1.5px;
+  }
+
+  /* Mockups are cut from white slides, so they sit on a light frame in both themes. */
+  .frame {
+    background: var(--frame);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

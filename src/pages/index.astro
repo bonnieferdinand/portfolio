@@ -1,0 +1,550 @@
+---
+import { Image } from "astro:assets";
+import { Icon } from "astro-icon/components";
+import Base from "../layouts/Base.astro";
+import Shape from "../components/Shape.astro";
+import portrait from "../assets/portrait.webp";
+import lecturer from "../assets/work/lecturer.webp";
+import mentor from "../assets/work/mentor.webp";
+import { byGroup } from "../data/projects";
+import { experience, awards, publications, certifications, education, skills, organisations, profile } from "../data/profile";
+import { url } from "../lib/url";
+
+const featured = byGroup("featured");
+const company = byGroup("company");
+const [system] = byGroup("system");
+const student = byGroup("student");
+---
+
+<Base
+  title="Bonnie Ferdinand Akbar · Product manager and UI/UX designer"
+  description="Product manager for home broadband at Telkomsel, previously system analyst and UI/UX designer at Telkom Foundation. Selected work, experience and teaching."
+>
+  <!-- Hero -->
+  <section class="hero relative overflow-hidden pt-28 pb-16 sm:pt-36 lg:pt-40 lg:pb-24" data-hero>
+    <div class="hero-wash absolute inset-0 -z-10" aria-hidden="true"></div>
+    <div class="container-x grid items-center gap-14 lg:grid-cols-[1.08fr_0.92fr] lg:gap-10">
+      <div>
+        <p class="hero-kicker font-serif text-xl text-muted italic sm:text-2xl">Hello, I&rsquo;m</p>
+        <h1
+          class="hero-title mt-2 text-[2.5rem] leading-[1] font-bold tracking-[-0.04em] sm:text-6xl lg:text-[4.25rem]"
+          data-split
+        >
+          Bonnie Ferdinand Akbar<span class="dot"></span>
+        </h1>
+        <p class="hero-copy mt-7 max-w-xl text-base leading-relaxed text-muted sm:text-lg">
+          I manage home broadband products at Telkomsel. Before that, I spent my days as a system analyst and UI/UX
+          designer, turning Telkom Foundation&rsquo;s school workflows into apps people use.
+        </p>
+        <div class="hero-cta mt-9 flex flex-col gap-3 sm:flex-row">
+          <a href="#work" class="btn btn-primary magnetic">
+            See selected work
+            <Icon name="ph:arrow-down-duotone" class="size-5" aria-hidden="true" />
+          </a>
+          <a href={profile.socials[0].href} class="btn btn-ghost" target="_blank" rel="noopener">
+            <Icon name="ph:linkedin-logo-duotone" class="size-5" aria-hidden="true" />
+            Connect on LinkedIn
+          </a>
+        </div>
+        <div class="hero-now mt-10 flex items-center gap-3 text-sm text-muted">
+          <span class="frame grid h-10 w-24 place-items-center rounded-xl border border-line px-2">
+            <img src={url("logos/telkomsel.svg")} alt="Telkomsel" width="80" height="22" class="h-[18px] w-auto" />
+          </span>
+          <span>Home Wireless Broadband Product Management, Jakarta</span>
+        </div>
+      </div>
+
+      <div class="hero-visual relative mx-auto w-full max-w-[520px]">
+        <Shape kind="gem" class="absolute -top-8 -left-10 z-10 w-28 sm:w-36" depth={0.6} />
+        <Shape kind="pill" class="absolute -right-6 bottom-24 z-10 w-28 sm:-right-10 sm:w-40" depth={0.9} />
+        <Shape kind="blob" tone="peach" class="absolute -bottom-10 -left-6 z-0 w-36 sm:w-44" depth={0.35} />
+        <div class="hero-card frame relative z-[1] overflow-hidden rounded-[2.5rem] border border-line shadow-[0_40px_80px_-40px_rgb(200_16_46/0.45)]">
+          <Image
+            src={portrait}
+            alt="Bonnie Ferdinand Akbar in graduation robes, smiling, with tags for UI/UX designer, system analyst and graphic designer"
+            widths={[480, 720, 880]}
+            sizes="(min-width: 1024px) 520px, 90vw"
+            loading="eager"
+            fetchpriority="high"
+            class="h-auto w-full"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Now -->
+  <section class="relative py-12 sm:py-20" aria-labelledby="now-title">
+    <div class="container-x">
+      <div
+        class="now-panel relative isolate overflow-hidden rounded-[2rem] px-6 py-12 sm:rounded-[2.5rem] sm:px-12 sm:py-16 lg:grid lg:grid-cols-[1fr_1fr] lg:gap-16 lg:px-16"
+      >
+        <div class="now-bg absolute inset-0 -z-10" aria-hidden="true"></div>
+        <Shape kind="blob" class="absolute -bottom-24 -left-16 -z-[5] hidden w-64 lg:block" depth={0.25} />
+        <div>
+          <p class="reveal text-sm font-semibold text-[#7a3510]">Right now</p>
+          <h2 id="now-title" class="reveal mt-3 text-3xl leading-[1.1] font-bold tracking-[-0.03em] text-[#1f2a36] sm:text-4xl">
+            Home internet for a country of islands<span class="dot"></span>
+          </h2>
+        </div>
+        <div class="mt-8 lg:mt-0">
+          <p class="reveal text-base sm:text-[1.05rem] leading-relaxed text-[#3d3a3a]">
+            At Telkomsel, I own the product side of Telkomsel Orbit and EZnet Hotspot, home broadband on 4G and 5G. I
+            shape the roadmap, run competitive analysis, and work with engineering, marketing, sales and operations
+            so families and businesses across more than 17,000 islands can get connected at home.
+          </p>
+          <dl class="reveal mt-8 grid gap-4 sm:grid-cols-2">
+            <div class="rounded-2xl bg-white/70 p-5">
+              <dt class="text-sm text-[#5a4a42]">Sep 2025 to present</dt>
+              <dd class="mt-1 font-semibold text-[#1f2a36]">Home Wireless Broadband Product Management</dd>
+            </div>
+            <div class="rounded-2xl bg-white/45 p-5">
+              <dt class="text-sm text-[#5a4a42]">Dec 2024 to Sep 2025</dt>
+              <dd class="mt-1 font-semibold text-[#1f2a36]">Home LTE Product Management</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Work -->
+  <section id="work" class="scroll-mt-24 pt-20 sm:pt-28" aria-labelledby="work-title">
+    <div class="container-x">
+      <div class="grid gap-6 lg:grid-cols-[1fr_1fr] lg:items-end">
+        <h2 id="work-title" class="reveal text-4xl leading-none font-bold tracking-[-0.035em] sm:text-5xl">
+          Selected work<span class="dot"></span>
+        </h2>
+        <p class="reveal max-w-md text-base sm:text-[1.05rem] text-muted lg:justify-self-end">
+          Mostly internal apps for Telkom Foundation and its schools, from admissions to logistics. I worked as a system
+          analyst, a designer, or both.
+        </p>
+      </div>
+
+      <ol class="mt-16 flex flex-col gap-24 sm:mt-24 sm:gap-32">
+        {
+          featured.map((p, i) => (
+            <li class="feature-row grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              <a
+                href={url(`work/${p.slug}/`)}
+                class:list={[
+                  "feature-media group frame relative block overflow-hidden rounded-[2rem] border border-line lg:col-span-7",
+                  i % 2 === 1 && "lg:order-2",
+                ]}
+                aria-label={`${p.name} case study`}
+              >
+                <Image
+                  src={p.image}
+                  alt={p.imageAlt}
+                  widths={[600, 900, 1200]}
+                  sizes="(min-width: 1024px) 700px, 92vw"
+                  class="feature-img aspect-[1.06] w-full object-cover transition-transform duration-700 ease-(--ease-out-soft) group-hover:scale-[1.03]"
+                  transition:name={`img-${p.slug}`}
+                />
+              </a>
+              <div class:list={["lg:col-span-5", i % 2 === 1 && "lg:order-1"]}>
+                <p class="flex items-baseline gap-3 text-sm text-muted">
+                  <span class="font-serif text-xl text-brand-ink italic">0{i + 1}</span>
+                  {p.client}
+                </p>
+                <h3 class="mt-3 text-2xl font-bold tracking-[-0.025em] sm:text-3xl" transition:name={`title-${p.slug}`}>
+                  {p.name}
+                </h3>
+                <p class="mt-4 text-base sm:text-[1.05rem] leading-relaxed text-muted">{p.tagline}</p>
+                <ul class="mt-6 flex flex-wrap gap-2" aria-label="Roles">
+                  {p.roles.map((r) => (
+                    <li class="tag">{r}</li>
+                  ))}
+                  <li class="tag">{p.status[0]}</li>
+                </ul>
+                <a
+                  href={url(`work/${p.slug}/`)}
+                  class="group mt-8 inline-flex min-h-11 items-center gap-2 font-semibold text-brand-ink"
+                >
+                  <span class="link-underline">Read the {p.short ?? p.name} case</span>
+                  <Icon
+                    name="ph:arrow-right-duotone"
+                    class="size-5 transition-transform duration-300 group-hover:translate-x-1"
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <!-- Horizontal track -->
+    <div class="track-section relative mt-28 sm:mt-36" data-track-section>
+      <div class="track-pin flex flex-col justify-center" data-track-pin>
+        <div class="container-x flex items-end justify-between gap-6">
+          <h3 class="reveal text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
+            More work for Telkom schools and campuses<span class="dot"></span>
+          </h3>
+          <p class="text-sm text-muted" data-track-hint>Swipe or scroll sideways</p>
+        </div>
+        <div class="track-viewport mt-10 overflow-x-auto overscroll-x-contain pb-6" data-track-viewport>
+          <ul class="track flex w-max gap-5 px-5 sm:gap-6 sm:px-8 lg:px-[max(3rem,calc((100vw_-_1240px)/2_+_3rem))]" data-track>
+            {
+              company.map((p) => (
+                <li class="w-[78vw] max-w-[420px] shrink-0 snap-start sm:w-[400px]">
+                  <a href={url(`work/${p.slug}/`)} class="track-card group block">
+                    <div class="frame overflow-hidden rounded-[1.75rem] border border-line">
+                      <Image
+                        src={p.image}
+                        alt={p.imageAlt}
+                        widths={[420, 640, 840]}
+                        sizes="420px"
+                        class="aspect-[1.06] w-full object-cover transition-transform duration-700 ease-(--ease-out-soft) group-hover:scale-[1.04]"
+                        transition:name={`img-${p.slug}`}
+                      />
+                    </div>
+                    <div class="mt-5 flex items-start justify-between gap-4">
+                      <div>
+                        <p class="text-sm text-muted">{p.client}</p>
+                        <h4 class="mt-1 text-lg font-semibold tracking-tight" transition:name={`title-${p.slug}`}>
+                          {p.name}
+                        </h4>
+                        <p class="mt-2 text-[0.95rem] leading-relaxed text-muted">{p.tagline}</p>
+                      </div>
+                      <span class="mt-1 grid size-11 shrink-0 place-items-center rounded-full border border-line text-ink transition-[background-color,color,border-color,transform] duration-300 group-hover:-rotate-45 group-hover:border-brand group-hover:bg-brand group-hover:text-white">
+                        <Icon name="ph:arrow-right-duotone" class="size-5" aria-hidden="true" />
+                      </span>
+                    </div>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Design systems -->
+    <div class="container-x mt-24 sm:mt-32">
+      <a
+        href={url(`work/${system.slug}/`)}
+        class="ds-block group relative isolate block overflow-hidden rounded-[2rem] border border-line bg-surface p-6 sm:rounded-[2.5rem] sm:p-10 lg:p-14"
+      >
+        <div class="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-12">
+          <div>
+            <p class="text-sm text-muted">{system.client}</p>
+            <h3 class="mt-2 text-2xl font-bold tracking-[-0.025em] sm:text-3xl" transition:name={`title-${system.slug}`}>
+              Two design systems, one foundation<span class="dot"></span>
+            </h3>
+            <p class="mt-4 text-base sm:text-[1.05rem] leading-relaxed text-muted">{system.tagline}</p>
+            <span class="mt-6 inline-flex min-h-11 items-center gap-2 font-semibold text-brand-ink">
+              <span class="link-underline">See the systems</span>
+              <Icon
+                name="ph:arrow-right-duotone"
+                class="size-5 transition-transform duration-300 group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </span>
+          </div>
+          <div class="ds-stack relative">
+            <div class="frame overflow-hidden rounded-2xl border border-line shadow-[0_30px_60px_-36px_rgb(31_42_54/0.45)]">
+              <Image src={system.image} alt={system.imageAlt} widths={[700, 1100]} sizes="(min-width:1024px) 640px, 90vw" class="w-full" transition:name={`img-${system.slug}`} />
+            </div>
+            {
+              system.extraImages?.map((x) => (
+                <div class="ds-second frame mt-4 overflow-hidden rounded-2xl border border-line lg:absolute lg:-bottom-16 lg:-left-10 lg:mt-0 lg:w-[70%] lg:shadow-[0_30px_60px_-30px_rgb(31_42_54/0.5)]">
+                  <Image src={x.src} alt={x.alt} widths={[500, 800]} sizes="(min-width:1024px) 460px, 90vw" class="w-full" />
+                </div>
+              ))
+            }
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <!-- Student work -->
+    <div class="container-x mt-28 sm:mt-40">
+      <div class="grid gap-4 lg:grid-cols-[1fr_1fr] lg:items-end">
+        <h3 class="reveal text-2xl font-bold tracking-[-0.025em] sm:text-3xl">Student and competition work<span class="dot"></span></h3>
+        <p class="reveal max-w-md text-muted lg:justify-self-end">
+          Concepts from university classes, research exhibitions and design competitions, where I was usually the product owner and designer.
+        </p>
+      </div>
+      <ul class="student-list mt-10 border-t border-line">
+        {
+          student.map((p) => (
+            <li class="border-b border-line">
+              <a
+                href={url(`work/${p.slug}/`)}
+                class="student-row group grid grid-cols-[72px_1fr] items-center gap-4 py-5 sm:grid-cols-[1fr_auto] sm:gap-8 sm:py-7"
+              >
+                <Image
+                  src={p.image}
+                  alt=""
+                  widths={[160]}
+                  sizes="72px"
+                  class="frame aspect-square w-[72px] rounded-xl border border-line object-cover sm:hidden"
+                />
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                    <h4
+                      class="text-xl font-semibold tracking-[-0.02em] transition-[color,transform] duration-300 group-hover:translate-x-2 group-hover:text-brand-ink sm:text-3xl"
+                      transition:name={`title-${p.slug}`}
+                    >
+                      {p.name}
+                    </h4>
+                    <p class="text-sm text-muted sm:text-base">{p.tagline}</p>
+                  </div>
+                </div>
+                <div class="col-span-2 flex items-center gap-3 sm:col-span-1 sm:justify-end">
+                  {p.award && (
+                    <span class="tag">
+                      <Icon name="ph:trophy-duotone" class="mr-1.5 size-4" aria-hidden="true" />
+                      {p.award}
+                    </span>
+                  )}
+                  <span class="hidden size-11 place-items-center rounded-full border border-line transition-[background-color,color,border-color,transform] duration-300 group-hover:-rotate-45 group-hover:border-brand group-hover:bg-brand group-hover:text-white sm:grid">
+                    <Icon name="ph:arrow-right-duotone" class="size-5" aria-hidden="true" />
+                  </span>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- Experience -->
+  <section id="experience" class="scroll-mt-24 pt-28 sm:pt-40" aria-labelledby="exp-title">
+    <div class="container-x grid gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+      <div class="lg:self-start [@media(min-width:1024px)_and_(min-height:800px)]:sticky [@media(min-width:1024px)_and_(min-height:800px)]:top-28">
+        <h2 id="exp-title" class="reveal text-4xl leading-none font-bold tracking-[-0.035em] sm:text-5xl">
+          Experience<span class="dot"></span>
+        </h2>
+        <p class="reveal mt-6 max-w-sm text-base sm:text-[1.05rem] text-muted">
+          From design mentor to product manager, mostly inside the Telkom group.
+        </p>
+        <div class="reveal mt-10 space-y-6">
+          {
+            skills.map((g) => (
+              <div>
+                <h3 class="text-sm font-semibold text-muted">{g.group}</h3>
+                <ul class="mt-3 flex flex-wrap gap-2">
+                  {g.items.map((it) => (
+                    <li class="tag">{it}</li>
+                  ))}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+
+      <ol class="timeline relative" data-timeline>
+        <span class="timeline-rail absolute top-2 bottom-2 left-[27px] w-px bg-line" aria-hidden="true"></span>
+        <span class="timeline-fill absolute top-2 bottom-2 left-[27px] w-px origin-top bg-brand" aria-hidden="true" data-timeline-fill></span>
+        {
+          experience.map((c) => (
+            <li class="timeline-item relative pb-14 pl-20 last:pb-0">
+              <span class="frame absolute top-0 left-0 grid size-14 place-items-center rounded-2xl border border-line">
+                {c.logo ? (
+                  <img
+                    src={url(c.logo.src)}
+                    alt=""
+                    width={c.logo.wide ? 44 : 32}
+                    height={c.logo.wide ? 12 : 32}
+                    class={c.logo.wide ? "w-11" : "size-8 object-contain"}
+                  />
+                ) : (
+                  <span class="text-xl font-bold text-[#1f2a36]">{c.monogram}</span>
+                )}
+              </span>
+              <h3 class="pt-3 text-lg font-semibold tracking-tight">{c.name}</h3>
+              <ul class="mt-5 space-y-7">
+                {c.roles.map((r) => (
+                  <li>
+                    <p class="font-medium">{r.title}</p>
+                    <p class="mt-1 text-sm text-muted">
+                      {r.period} · {r.type && `${r.type} · `}{r.location}
+                    </p>
+                    {r.points && (
+                      <ul class="mt-3 space-y-2 text-[0.95rem] leading-relaxed text-muted">
+                        {r.points.map((pt) => (
+                          <li class="relative pl-5 before:absolute before:top-[0.65em] before:left-0 before:size-1.5 before:rounded-full before:bg-peach">
+                            {pt}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <!-- Education and leadership -->
+  <section class="pt-28 sm:pt-40" aria-labelledby="edu-title">
+    <div class="container-x">
+      <h2 id="edu-title" class="reveal text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
+        Education and student leadership<span class="dot"></span>
+      </h2>
+      <div class="mt-10 grid gap-12 border-t border-line pt-10 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+        <ul class="space-y-9">
+          {
+            education.map((e) => (
+              <li class="reveal">
+                <p class="text-lg font-semibold tracking-tight">{e.school}</p>
+                <p class="mt-1 text-sm text-muted">
+                  {e.detail} · {e.period}
+                </p>
+                {e.points && (
+                  <ul class="mt-4 space-y-2 leading-relaxed text-muted">
+                    {e.points.map((pt) => (
+                      <li class="relative pl-5 before:absolute before:top-[0.65em] before:left-0 before:size-1.5 before:rounded-full before:bg-peach">
+                        {pt}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            ))
+          }
+        </ul>
+        <div class="rounded-[2rem] bg-surface p-6 sm:p-8">
+          <h3 class="flex items-center gap-2 text-sm font-semibold text-muted">
+            <Icon name="ph:users-three-duotone" class="size-5 text-brand-ink" aria-hidden="true" /> Organisations I led
+          </h3>
+          <ul class="mt-6 space-y-7">
+            {
+              organisations.map((o) => (
+                <li class="reveal">
+                  <p class="font-semibold">{o.role}</p>
+                  <p class="mt-1 text-sm text-muted">
+                    {o.name} · {o.period}
+                  </p>
+                  {o.points && (
+                    <ul class="mt-3 space-y-2 text-[0.95rem] leading-relaxed text-muted">
+                      {o.points.map((pt) => (
+                        <li class="relative pl-5 before:absolute before:top-[0.65em] before:left-0 before:size-1.5 before:rounded-full before:bg-peach">
+                          {pt}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Teaching -->
+  <section id="teaching" class="scroll-mt-24 pt-28 sm:pt-40" aria-labelledby="teach-title">
+    <div class="container-x">
+      <h2 id="teach-title" class="reveal text-4xl leading-none font-bold tracking-[-0.035em] sm:text-5xl">
+        Teaching<span class="dot"></span>
+      </h2>
+      <div class="mt-14 grid gap-14 lg:grid-cols-12 lg:gap-10">
+        <article class="lg:col-span-7">
+          <div class="frame overflow-hidden rounded-[2rem] border border-line">
+            <Image src={lecturer} alt="Slides and a recorded Figma class from the Human-Computer Interaction guest lecture" widths={[700, 1100]} sizes="(min-width:1024px) 720px, 92vw" class="w-full" />
+          </div>
+          <h3 class="mt-7 text-xl font-semibold tracking-tight">External university lecturer</h3>
+          <p class="mt-3 max-w-xl leading-relaxed text-muted">
+            I was a guest lecturer for the Human-Computer Interaction course at Telkom University Surabaya, teaching
+            UI/UX fundamentals with hands-on practice in Figma.
+          </p>
+        </article>
+        <article class="lg:col-span-5 lg:mt-40">
+          <div class="frame overflow-hidden rounded-[2rem] border border-line">
+            <Image src={mentor} alt="An online UI/UX fundamentals session and its event poster" widths={[600, 900]} sizes="(min-width:1024px) 500px, 92vw" class="w-full" />
+          </div>
+          <h3 class="mt-7 text-xl font-semibold tracking-tight">Organisation and competition mentor</h3>
+          <p class="mt-3 leading-relaxed text-muted">
+            I&rsquo;ve mentored student organisations and national competition teams on UI/UX basics in Figma.
+            Before that, I coached high school teams on graphic design for Sagasitas.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recognition -->
+  <section class="pt-28 sm:pt-40" aria-labelledby="rec-title">
+    <div class="container-x">
+      <h2 id="rec-title" class="reveal text-2xl font-bold tracking-[-0.025em] sm:text-3xl">Awards, papers and certificates<span class="dot"></span></h2>
+      <div class="mt-10 grid gap-10 border-t border-line pt-10 md:grid-cols-3 md:gap-8">
+        <div class="reveal">
+          <h3 class="flex items-center gap-2 text-sm font-semibold text-muted">
+            <Icon name="ph:trophy-duotone" class="size-5 text-brand-ink" aria-hidden="true" /> Awards
+          </h3>
+          <ul class="mt-5 space-y-5">
+            {
+              awards.map((a) => (
+                <li>
+                  <p class="leading-snug">{a.title}</p>
+                  <p class="mt-1 text-sm text-muted">
+                    {a.by} · {a.date}
+                  </p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="reveal">
+          <h3 class="flex items-center gap-2 text-sm font-semibold text-muted">
+            <Icon name="ph:article-duotone" class="size-5 text-brand-ink" aria-hidden="true" /> Publications
+          </h3>
+          <ul class="mt-5 space-y-5">
+            {
+              publications.map((a) => (
+                <li>
+                  <p class="leading-snug">{a.title}</p>
+                  <p class="mt-1 text-sm text-muted">
+                    {a.by} · {a.date}
+                  </p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+        <div class="reveal">
+          <h3 class="flex items-center gap-2 text-sm font-semibold text-muted">
+            <Icon name="ph:certificate-duotone" class="size-5 text-brand-ink" aria-hidden="true" /> Certifications
+          </h3>
+          <ul class="mt-5 space-y-5">
+            {
+              certifications.map((a) => (
+                <li>
+                  <p class="leading-snug">{a.title}</p>
+                  <p class="mt-1 text-sm text-muted">
+                    {a.by} · {a.date}
+                  </p>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero-wash {
+    background:
+      radial-gradient(60% 55% at 85% 35%, color-mix(in oklab, var(--peach) 38%, transparent) 0%, transparent 70%),
+      radial-gradient(40% 40% at 5% 0%, color-mix(in oklab, var(--peach-soft) 80%, transparent) 0%, transparent 70%);
+  }
+  .now-bg {
+    background: linear-gradient(115deg, #fff1e4 0%, #ffd6b3 50%, #ffb37c 100%);
+  }
+  .track-viewport {
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+  }
+</style>

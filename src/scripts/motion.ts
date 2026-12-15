@@ -1,0 +1,242 @@
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
+
+let mm: gsap.MatchMedia | undefined;
+let ctrl: AbortController | undefined;
+
+const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
+const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
+  Array.from(root.querySelectorAll<T>(sel));
+
+function hero(fine: boolean, signal: AbortSignal) {
+  const root = $("[data-hero]");
+  if (!root) return;
+  const title = $("[data-split]", root)!;
+  const split = SplitText.create(title, { type: "words,chars", mask: "words" });
+
+  const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+  tl.from(".hero-kicker", { y: 20, opacity: 0, duration: 0.8 })
+    .from(split.chars, { yPercent: 110, duration: 1, stagger: 0.022 }, "-=0.5")
+    .from(".hero-card", { y: 70, rotate: -5, scale: 0.92, opacity: 0, duration: 1.3 }, "-=0.95")
+    .from([".hero-copy", ".hero-cta", ".hero-now"], { y: 24, opacity: 0, duration: 0.9, stagger: 0.1 }, "-=1")
+    .from(
+      $$(".hero-visual .shape"),
+      { scale: 0, rotate: -40, opacity: 0, duration: 1.1, stagger: 0.12, ease: "back.out(1.6)" },
+      "-=0.9",
+    );
+
+  // Shapes lean toward the cursor, scaled by their depth, to give the hero some parallax.
+  if (fine) {
+    const shapes = $$<SVGElement>(".hero-visual .shape").map((el) => ({
+      d: Number(el.dataset.depth ?? 0.3),
+      x: gsap.quickTo(el, "x", { duration: 0.9, ease: "power3.out" }),
+      y: gsap.quickTo(el, "y", { duration: 0.9, ease: "power3.out" }),
+    }));
+    const card = $(".hero-card", root)!;
+    const rx = gsap.quickTo(card, "rotationY", { duration: 1, ease: "power3.out" });
+    const ry = gsap.quickTo(card, "rotationX", { duration: 1, ease: "power3.out" });
+    gsap.set(card, { transformPerspective: 1200 });
+    root.addEventListener(
+      "pointermove",
+      (e) => {
+        const nx = e.clientX / innerWidth - 0.5;
+        const ny = e.clientY / innerHeight - 0.5;
+        shapes.forEach((s) => {
+          s.x(nx * 70 * s.d);
+          s.y(ny * 70 * s.d);
+        });
+        rx(nx * 6);
+        ry(-ny * 6);
+      },
+      { signal },
+    );
+  }
+}
+
+function reveals() {
+  ScrollTrigger.batch(".reveal", {
+    start: "top 88%",
+    once: true,
+    onEnter: (els) =>
+      gsap.from(els, { y: 32, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.08, overwrite: true }),
+  });
+}
+
+function parallaxShapes() {
+  $$<SVGElement>(".shape[data-depth]").forEach((el) => {
+    if (el.closest(".hero-visual")) return;
+    const d = Number(el.dataset.depth ?? 0.3);
+    gsap.fromTo(
+      el,
+      { yPercent: 40 * d, rotate: -10 * d },
+      {
+        yPercent: -60 * d,
+        rotate: 14 * d,
+        ease: "none",
+        scrollTrigger: { trigger: el.parentElement, start: "top bottom", end: "bottom top", scrub: true },
+      },
+    );
+  });
+  const heroShapes = $$<SVGElement>(".hero-visual .shape");
+  if (heroShapes.length) {
+    gsap.to(heroShapes, {
+      yPercent: (i) => -50 - i * 30,
+      ease: "none",
+      scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "bottom top", scrub: true },
+    });
+  }
+}
+
+// Mockups start tilted, like the devices in the original deck, and settle as they scroll in.
+function featureRows() {
+  $$(".feature-media").forEach((el, i) => {
+    gsap.fromTo(
+      el,
+      { rotate: i % 2 ? 4 : -4, yPercent: 10, scale: 0.92 },
+      {
+        rotate: 0,
+        yPercent: 0,
+        scale: 1,
+        ease: "none",
+        scrollTrigger: { trigger: el, start: "top bottom", end: "center 60%", scrub: 0.6 },
+      },
+    );
+  });
+  const second = $(".ds-second");
+  if (second) {
+    gsap.fromTo(
+      second,
+      { yPercent: 25, rotate: -3 },
+      { yPercent: 0, rotate: 0, ease: "none", scrollTrigger: { trigger: ".ds-block", start: "top bottom", end: "center center", scrub: 0.6 } },
+    );
+  }
+}
+
+function track(signal: AbortSignal) {
+  const section = $("[data-track-section]");
+  const pin = $("[data-track-pin]");
+  const viewport = $("[data-track-viewport]");
+  const list = $("[data-track]");
+  const hint = $("[data-track-hint]");
+  if (!section || !pin || !viewport || !list) return;
+
+  const distance = () => Math.max(0, list.scrollWidth - innerWidth);
+  gsap.set(viewport, { overflow: "visible" });
+  gsap.set(pin, { height: "100dvh" });
+  const oldHint = hint?.textContent;
+  if (hint) hint.textContent = "Keep scrolling";
+
+  const tween = gsap.to(list, {
+    x: () => -distance(),
+    ease: "none",
+    scrollTrigger: {
+      trigger: section,
+      pin,
+      start: "top top",
+      end: () => `+=${distance()}`,
+      scrub: 0.8,
+      invalidateOnRefresh: true,
+    },
+  });
+
+  // Keyboard users tab through cards that sit off-screen while pinned, so scroll the page to each one.
+  list.addEventListener(
+    "focusin",
+    (e) => {
+      const card = (e.target as HTMLElement).closest("li");
+      const st = tween.scrollTrigger;
+      if (!card || !st) return;
+      const target = Math.min(distance(), Math.max(0, card.offsetLeft - innerWidth * 0.2));
+      const progress = distance() ? target / distance() : 0;
+      window.scrollTo({ top: st.start + (st.end - st.start) * progress, behavior: "instant" as ScrollBehavior });
+    },
+    { signal },
+  );
+
+  return () => {
+    if (hint && oldHint) hint.textContent = oldHint;
+  };
+}
+
+function timeline() {
+  const fill = $("[data-timeline-fill]");
+  if (!fill) return;
+  gsap.fromTo(
+    fill,
+    { scaleY: 0 },
+    { scaleY: 1, ease: "none", scrollTrigger: { trigger: "[data-timeline]", start: "top 70%", end: "bottom 70%", scrub: true } },
+  );
+}
+
+function magnetic(signal: AbortSignal) {
+  $$(".magnetic").forEach((el) => {
+    el.classList.add("is-magnetic");
+    const x = gsap.quickTo(el, "x", { duration: 0.5, ease: "power3.out" });
+    const y = gsap.quickTo(el, "y", { duration: 0.5, ease: "power3.out" });
+    el.addEventListener(
+      "pointermove",
+      (e) => {
+        const r = el.getBoundingClientRect();
+        x((e.clientX - r.left - r.width / 2) * 0.25);
+        y((e.clientY - r.top - r.height / 2) * 0.35);
+      },
+      { signal },
+    );
+    el.addEventListener(
+      "pointerleave",
+      () => gsap.to(el, { x: 0, y: 0, scale: 1, duration: 0.8, ease: "elastic.out(1, 0.4)" }),
+      { signal },
+    );
+    el.addEventListener("pointerdown", () => gsap.to(el, { scale: 0.96, duration: 0.15 }), { signal });
+    el.addEventListener("pointerup", () => gsap.to(el, { scale: 1, duration: 0.4, ease: "back.out(2)" }), { signal });
+  });
+  return () => $$(".magnetic").forEach((el) => el.classList.remove("is-magnetic"));
+}
+
+function setup() {
+  ctrl = new AbortController();
+  const { signal } = ctrl;
+  mm = gsap.matchMedia();
+  mm.add(
+    {
+      motion: "(prefers-reduced-motion: no-preference)",
+      desktop: "(min-width: 1024px)",
+      fine: "(hover: hover) and (pointer: fine)",
+    },
+    (ctx) => {
+      const { motion, desktop, fine } = ctx.conditions as Record<string, boolean>;
+      if (!motion) return;
+      const undo: (() => void)[] = [];
+      hero(fine, signal);
+      reveals();
+      parallaxShapes();
+      featureRows();
+      timeline();
+      if (desktop) {
+        const t = track(signal);
+        if (t) undo.push(t);
+      }
+      if (fine) undo.push(magnetic(signal));
+      return () => undo.forEach((f) => f());
+    },
+  );
+  addEventListener("load", () => ScrollTrigger.refresh(), { once: true, signal });
+
+  // The pin spacer adds height after the browser has already jumped to the hash, so jump again.
+  const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: "instant" as ScrollBehavior }));
+}
+
+function teardown() {
+  ctrl?.abort();
+  mm?.revert();
+  ScrollTrigger.getAll().forEach((t) => t.kill());
+}
+
+export function initMotion() {
+  document.addEventListener("astro:page-load", setup);
+  document.addEventListener("astro:before-swap", teardown);
+}

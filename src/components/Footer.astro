@@ -1,0 +1,67 @@
+---
+import { Icon } from "astro-icon/components";
+import Shape from "./Shape.astro";
+import { profile } from "../data/profile";
+---
+
+<footer id="contact" class="relative overflow-hidden pt-24 sm:pt-32">
+  <div class="container-x">
+    <div
+      class="contact-panel relative isolate overflow-hidden rounded-[2rem] px-6 py-16 sm:rounded-[2.5rem] sm:px-12 sm:py-20 lg:px-20 lg:py-24"
+    >
+      <div class="contact-glow absolute inset-0 -z-10" aria-hidden="true"></div>
+      <Shape kind="gem" class="absolute -top-10 right-[-3rem] w-44 sm:w-64 lg:right-10 lg:-top-6" depth={0.5} />
+      <Shape kind="blob" tone="peach" class="absolute -bottom-16 -left-10 w-40 opacity-90 sm:w-56" depth={0.3} />
+
+      <p class="reveal text-sm font-semibold text-[#7a3510]">Open to product and design conversations</p>
+      <h2 class="reveal mt-4 max-w-3xl text-[2.1rem] leading-[1.08] font-bold tracking-[-0.03em] text-[#1f2a36] sm:text-5xl lg:text-[3.5rem]">
+        Let&rsquo;s talk about <span class="font-serif font-normal italic">what you&rsquo;re</span> building<span
+          class="dot"></span>
+      </h2>
+      <div class="reveal mt-10 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <a href={profile.socials[0].href} class="btn btn-primary magnetic" target="_blank" rel="noopener">
+          <Icon name="ph:linkedin-logo-duotone" class="size-5" aria-hidden="true" />
+          Message me on LinkedIn
+        </a>
+        <a
+          href={profile.socials[1].href}
+          class="btn border border-[#1f2a36]/20 bg-white/60 text-[#1f2a36] hover:bg-white active:scale-[0.97]"
+          target="_blank"
+          rel="noopener"
+        >
+          <Icon name="ph:behance-logo-duotone" class="size-5" aria-hidden="true" />
+          See more on Behance
+        </a>
+      </div>
+    </div>
+
+    <div class="flex flex-col items-start justify-between gap-6 py-10 sm:flex-row sm:items-center">
+      <p class="text-sm text-muted">&copy; {new Date().getFullYear()} {profile.name}. {profile.location}.</p>
+      <ul class="flex flex-wrap gap-2" aria-label="Social profiles">
+        {
+          profile.socials.map((s) => (
+            <li>
+              <a
+                href={s.href}
+                target="_blank"
+                rel="noopener"
+                aria-label={s.label}
+                class="grid size-11 place-items-center rounded-xl border border-line text-muted transition-[color,background-color,transform] hover:-translate-y-0.5 hover:bg-surface hover:text-brand-ink active:translate-y-0"
+              >
+                <Icon name={s.icon} class="size-5" aria-hidden="true" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .contact-glow {
+    background:
+      radial-gradient(120% 90% at 0% 0%, #fff4ea 0%, transparent 55%),
+      linear-gradient(120deg, #ffe2c8 0%, #ffc596 55%, #ffab70 100%);
+  }
+</style>

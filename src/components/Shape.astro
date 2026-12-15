@@ -1,0 +1,73 @@
+---
+interface Props {
+  kind?: "gem" | "blob" | "pill";
+  tone?: "crimson" | "peach";
+  class?: string;
+  depth?: number;
+}
+const { kind = "gem", tone = "crimson", class: cls = "", depth = 0.3 } = Astro.props;
+const id = `s${Math.random().toString(36).slice(2, 8)}`;
+const stops =
+  tone === "crimson"
+    ? ["#ff8fa3", "#e8264a", "#b10f2e", "#7d0a20"]
+    : ["#fff1e4", "#ffc38f", "#ff9a5c", "#e8733a"];
+---
+
+<svg
+  class:list={["shape pointer-events-none select-none", cls]}
+  data-depth={depth}
+  viewBox="0 0 200 200"
+  aria-hidden="true"
+  focusable="false"
+>
+  <defs>
+    <linearGradient id={`${id}-base`} x1="0.15" y1="0.1" x2="0.85" y2="0.95">
+      <stop offset="0" stop-color={stops[0]}></stop>
+      <stop offset="0.35" stop-color={stops[1]}></stop>
+      <stop offset="0.75" stop-color={stops[2]}></stop>
+      <stop offset="1" stop-color={stops[3]}></stop>
+    </linearGradient>
+    <radialGradient id={`${id}-hi`} cx="0.3" cy="0.25" r="0.55">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.75"></stop>
+      <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.12"></stop>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"></stop>
+    </radialGradient>
+    <radialGradient id={`${id}-lo`} cx="0.75" cy="0.85" r="0.6">
+      <stop offset="0" stop-color="#3a0010" stop-opacity="0.35"></stop>
+      <stop offset="1" stop-color="#3a0010" stop-opacity="0"></stop>
+    </radialGradient>
+    <filter id={`${id}-soft`} x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="0.6"></feGaussianBlur>
+    </filter>
+  </defs>
+  {
+    kind === "gem" && (
+      <g transform="rotate(45 100 100)" filter={`url(#${id}-soft)`}>
+        <rect x="38" y="38" width="124" height="124" rx="36" fill={`url(#${id}-base)`} />
+        <rect x="38" y="38" width="124" height="124" rx="36" fill={`url(#${id}-lo)`} />
+        <rect x="38" y="38" width="124" height="124" rx="36" fill={`url(#${id}-hi)`} />
+      </g>
+    )
+  }
+  {
+    kind === "blob" && (
+      <g filter={`url(#${id}-soft)`}>
+        <path
+          d="M151 44c22 21 30 58 15 87s-50 50-84 46-58-30-62-62 18-62 47-76 62-16 84 5z"
+          fill={`url(#${id}-base)`}
+        />
+        <path d="M151 44c22 21 30 58 15 87s-50 50-84 46-58-30-62-62 18-62 47-76 62-16 84 5z" fill={`url(#${id}-lo)`} />
+        <path d="M151 44c22 21 30 58 15 87s-50 50-84 46-58-30-62-62 18-62 47-76 62-16 84 5z" fill={`url(#${id}-hi)`} />
+      </g>
+    )
+  }
+  {
+    kind === "pill" && (
+      <g transform="rotate(-35 100 100)" filter={`url(#${id}-soft)`}>
+        <rect x="20" y="70" width="160" height="60" rx="30" fill={`url(#${id}-base)`} />
+        <rect x="20" y="70" width="160" height="60" rx="30" fill={`url(#${id}-lo)`} />
+        <rect x="20" y="70" width="160" height="60" rx="30" fill={`url(#${id}-hi)`} />
+      </g>
+    )
+  }
+</svg>

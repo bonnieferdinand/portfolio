@@ -1,0 +1,142 @@
+---
+import { Icon } from "astro-icon/components";
+import { url } from "../lib/url";
+
+const links = [
+  { label: "Work", href: url("#work") },
+  { label: "Experience", href: url("#experience") },
+  { label: "Teaching", href: url("#teaching") },
+  { label: "Contact", href: url("#contact") },
+];
+---
+
+<header class="site-header fixed inset-x-0 top-0 z-50" data-header>
+  <div class="container-x">
+    <div
+      class="header-bar mt-3 flex h-16 items-center justify-between rounded-2xl border border-transparent px-3 transition-[background-color,border-color,box-shadow] duration-500 sm:px-4"
+    >
+      <a href={url()} class="flex items-center gap-2.5 rounded-xl p-1.5" aria-label="Bonnie Ferdinand Akbar, home">
+        <img src={url("logo-mark.png")} alt="" width="22" height="28" class="h-7 w-auto" />
+        <span class="hidden text-[0.95rem] font-semibold tracking-tight sm:inline">Bonnie Ferdinand</span>
+      </a>
+
+      <nav aria-label="Main" class="hidden md:block">
+        <ul class="flex items-center gap-1">
+          {
+            links.map((l) => (
+              <li>
+                <a
+                  href={l.href}
+                  class="rounded-xl px-4 py-2.5 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
+                >
+                  {l.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="theme-toggle grid size-11 place-items-center rounded-xl border border-line text-ink transition-colors hover:bg-surface active:scale-95"
+          aria-label="Switch to dark theme"
+          data-theme-toggle
+        >
+          <Icon name="ph:moon-stars-duotone" class="icon-moon size-5" aria-hidden="true" />
+          <Icon name="ph:sun-duotone" class="icon-sun hidden size-5" aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          class="flex h-11 items-center gap-2 rounded-xl border border-line px-4 text-sm font-medium transition-colors hover:bg-surface active:scale-95 md:hidden"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+          data-menu-toggle
+        >
+          <span data-menu-label>Menu</span>
+          <Icon name="ph:list-duotone" class="size-5" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+
+    <div
+      id="mobile-menu"
+      class="mobile-menu mt-2 hidden rounded-2xl border border-line bg-bg p-2 shadow-[0_24px_48px_-24px_rgb(31_42_54/0.35)] md:hidden"
+      data-menu
+    >
+      <ul class="flex flex-col">
+        {
+          links.map((l) => (
+            <li>
+              <a href={l.href} class="flex min-h-12 items-center rounded-xl px-4 text-base font-medium hover:bg-surface" data-menu-link>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header.is-scrolled .header-bar {
+    background-color: color-mix(in oklab, var(--bg) 82%, transparent);
+    border-color: var(--line);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: 0 12px 30px -22px rgb(31 42 54 / 0.4);
+  }
+  :global(.dark) .icon-moon {
+    display: none;
+  }
+  :global(.dark) .icon-sun {
+    display: block;
+  }
+</style>
+
+<script>
+  let ctrl: AbortController | undefined;
+
+  function setupHeader() {
+    const header = document.querySelector<HTMLElement>("[data-header]");
+    if (!header) return;
+    ctrl?.abort();
+    ctrl = new AbortController();
+    const { signal } = ctrl;
+    const onScroll = () => header.classList.toggle("is-scrolled", window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true, signal });
+
+    const toggle = document.querySelector<HTMLButtonElement>("[data-theme-toggle]");
+    const syncLabel = () => {
+      const dark = document.documentElement.classList.contains("dark");
+      toggle?.setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
+    };
+    syncLabel();
+    toggle?.addEventListener("click", () => {
+      const dark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("theme", dark ? "dark" : "light");
+      syncLabel();
+    });
+
+    const menuBtn = document.querySelector<HTMLButtonElement>("[data-menu-toggle]");
+    const menu = document.querySelector<HTMLElement>("[data-menu]");
+    const label = document.querySelector<HTMLElement>("[data-menu-label]");
+    const setOpen = (open: boolean) => {
+      menu?.classList.toggle("hidden", !open);
+      menuBtn?.setAttribute("aria-expanded", String(open));
+      if (label) label.textContent = open ? "Close" : "Menu";
+    };
+    menuBtn?.addEventListener("click", () => setOpen(menuBtn.getAttribute("aria-expanded") !== "true"));
+    menu?.querySelectorAll("[data-menu-link]").forEach((a) => a.addEventListener("click", () => setOpen(false)));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menuBtn?.getAttribute("aria-expanded") === "true") {
+        setOpen(false);
+        menuBtn.focus();
+      }
+    }, { signal });
+  }
+  document.addEventListener("astro:page-load", setupHeader);
+</script>
