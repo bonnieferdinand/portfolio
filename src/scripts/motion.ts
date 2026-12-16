@@ -1,11 +1,19 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import Lenis from "lenis";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 let mm: gsap.MatchMedia | undefined;
 let ctrl: AbortController | undefined;
+let lenis: Lenis | undefined;
+
+declare global {
+  interface Window {
+    __motionReady?: boolean;
+  }
+}
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel);
 const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
@@ -16,15 +24,16 @@ function hero(fine: boolean, signal: AbortSignal) {
   if (!root) return;
   const title = $("[data-split]", root)!;
   const split = SplitText.create(title, { type: "words,chars", mask: "words" });
+  gsap.set(title, { visibility: "visible" });
 
   const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-  tl.from(".hero-kicker", { y: 20, opacity: 0, duration: 0.8 })
+  tl.from(".hero-kicker", { y: 20, autoAlpha: 0, duration: 0.8 })
     .from(split.chars, { yPercent: 110, duration: 1, stagger: 0.022 }, "-=0.5")
-    .from(".hero-card", { y: 70, rotate: -5, scale: 0.92, opacity: 0, duration: 1.3 }, "-=0.95")
-    .from([".hero-copy", ".hero-cta", ".hero-now"], { y: 24, opacity: 0, duration: 0.9, stagger: 0.1 }, "-=1")
+    .from(".hero-card", { y: 70, rotate: -5, scale: 0.92, autoAlpha: 0, duration: 1.3 }, "-=0.95")
+    .from([".hero-copy", ".hero-cta", ".hero-now"], { y: 24, autoAlpha: 0, duration: 0.9, stagger: 0.1 }, "-=1")
     .from(
       $$(".hero-visual .shape"),
-      { scale: 0, rotate: -40, opacity: 0, duration: 1.1, stagger: 0.12, ease: "back.out(1.6)" },
+      { scale: 0, rotate: -40, autoAlpha: 0, duration: 1.1, stagger: 0.12, ease: "back.out(1.6)" },
       "-=0.9",
     );
 
@@ -57,12 +66,53 @@ function hero(fine: boolean, signal: AbortSignal) {
 }
 
 function reveals() {
+  // Set the start state first and tween to the resting state, so nothing renders, vanishes, then animates.
+  gsap.set(".reveal", { y: 32, autoAlpha: 0 });
   ScrollTrigger.batch(".reveal", {
-    start: "top 88%",
+    start: "top 90%",
     once: true,
     onEnter: (els) =>
-      gsap.from(els, { y: 32, opacity: 0, duration: 1, ease: "power3.out", stagger: 0.08, overwrite: true }),
+      gsap.to(els, { y: 0, autoAlpha: 1, duration: 0.9, ease: "power3.out", stagger: 0.08, overwrite: true }),
   });
+}
+
+function smoothScroll(signal: AbortSignal) {
+  const l = new Lenis({ lerp: 0.1 });
+  const raf = (time: number) => l.raf(time * 1000);
+  l.on("scroll", ScrollTrigger.update);
+  gsap.ticker.add(raf);
+  gsap.ticker.lagSmoothing(0);
+  lenis = l;
+
+  // Glide to same-page section links ourselves; captured first so the router does not also jump.
+  document.addEventListener(
+    "click",
+    (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>("a[href*='#']");
+      if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const dest = new URL(a.href, location.href);
+      if (dest.origin !== location.origin || dest.pathname !== location.pathname || dest.hash.length < 2) return;
+      const el = document.getElementById(decodeURIComponent(dest.hash.slice(1)));
+      // The skip link keeps its native jump so keyboard focus moves with it.
+      if (!el || el.id === "main") return;
+      e.preventDefault();
+      history.pushState(history.state, "", dest.hash);
+      l.scrollTo(el, { duration: 1.2 });
+    },
+    { capture: true, signal },
+  );
+
+  return () => {
+    gsap.ticker.remove(raf);
+    gsap.ticker.lagSmoothing(500, 33);
+    l.destroy();
+    lenis = undefined;
+  };
+}
+
+function jumpTo(top: number) {
+  if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
+  else window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
 }
 
 function parallaxShapes() {
@@ -151,7 +201,7 @@ function track(signal: AbortSignal) {
       if (!card || !st) return;
       const target = Math.min(distance(), Math.max(0, card.offsetLeft - innerWidth * 0.2));
       const progress = distance() ? target / distance() : 0;
-      window.scrollTo({ top: st.start + (st.end - st.start) * progress, behavior: "instant" as ScrollBehavior });
+      jumpTo(st.start + (st.end - st.start) * progress);
     },
     { signal },
   );
@@ -209,9 +259,12 @@ function setup() {
     (ctx) => {
       const { motion, desktop, fine } = ctx.conditions as Record<string, boolean>;
       if (!motion) return;
-      const undo: (() => void)[] = [];
-      hero(fine, signal);
+      const undo: (() => void)[] = [smoothScroll(signal)];
       reveals();
+      // Split the headline only after Poppins loads, or the letters reflow mid-animation.
+      document.fonts.ready.then(() => {
+        if (!signal.aborted) ctx.add(() => hero(fine, signal));
+      });
       parallaxShapes();
       featureRows();
       timeline();
@@ -223,11 +276,13 @@ function setup() {
       return () => undo.forEach((f) => f());
     },
   );
+  window.__motionReady = true;
   addEventListener("load", () => ScrollTrigger.refresh(), { once: true, signal });
 
   // The pin spacer adds height after the browser has already jumped to the hash, so jump again.
   const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
-  if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: "instant" as ScrollBehavior }));
+  if (target)
+    requestAnimationFrame(() => jumpTo(target.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(target).scrollMarginTop || "0")));
 }
 
 function teardown() {

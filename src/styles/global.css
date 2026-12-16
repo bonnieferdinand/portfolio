@@ -152,6 +152,11 @@
   }
 }
 
+/* Start state for animated content; GSAP sets inline visibility when it animates each one in. */
+html.motion :is(.reveal, .hero-kicker, .hero-title, .hero-card, .hero-copy, .hero-cta, .hero-now, .hero-visual .shape) {
+  visibility: hidden;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
