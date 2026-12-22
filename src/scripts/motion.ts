@@ -19,13 +19,27 @@ const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = docu
 const $$ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
   Array.from(root.querySelectorAll<T>(sel));
 
-function hero(fine: boolean, signal: AbortSignal) {
-  const root = $("[data-hero]");
-  if (!root) return;
-  const title = $("[data-split]", root)!;
+function heroTitle() {
+  const title = $("[data-hero] [data-split]");
+  if (!title) return;
   const split = SplitText.create(title, { type: "words,chars", mask: "words" });
   gsap.set(title, { opacity: 1 });
   gsap.from(split.chars, { yPercent: 110, duration: 0.9, stagger: 0.018, ease: "power4.out" });
+}
+
+// GSAP copies an element's current transform when it first touches it, so starting mid-entrance would freeze it there.
+const heroEntered = () =>
+  Promise.allSettled($$(".hero-card, .hero-visual .shape").flatMap((el) => el.getAnimations().map((a) => a.finished)));
+
+function heroParallax(fine: boolean, signal: AbortSignal) {
+  const root = $("[data-hero]");
+  if (!root) return;
+
+  gsap.to(".hero-visual .shape", {
+    yPercent: (i) => -50 - i * 30,
+    ease: "none",
+    scrollTrigger: { trigger: root, start: "top top", end: "bottom top", scrub: true },
+  });
 
   // Shapes lean toward the cursor, scaled by their depth, to give the hero some parallax.
   if (fine) {
@@ -120,14 +134,6 @@ function parallaxShapes() {
       },
     );
   });
-  const heroShapes = $$<SVGElement>(".hero-visual .shape");
-  if (heroShapes.length) {
-    gsap.to(heroShapes, {
-      yPercent: (i) => -50 - i * 30,
-      ease: "none",
-      scrollTrigger: { trigger: "[data-hero]", start: "top top", end: "bottom top", scrub: true },
-    });
-  }
 }
 
 // Mockups start tilted, like the devices in the original deck, and settle as they scroll in.
@@ -253,7 +259,10 @@ function setup() {
       reveals();
       // Split the headline only after Poppins loads, or the letters reflow mid-animation.
       document.fonts.ready.then(() => {
-        if (!signal.aborted) ctx.add(() => hero(fine, signal));
+        if (!signal.aborted) ctx.add(() => heroTitle());
+      });
+      heroEntered().then(() => {
+        if (!signal.aborted) ctx.add(() => heroParallax(fine, signal));
       });
       parallaxShapes();
       featureRows();
