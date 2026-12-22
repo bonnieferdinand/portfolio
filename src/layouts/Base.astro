@@ -50,6 +50,7 @@ const imageUrl = new URL(image.src, Astro.site);
     <meta property="og:image:alt" content={image.alt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" />
+    <meta name="build" content={process.env.GITHUB_SHA?.slice(0, 7) ?? "local"} />
     <link rel="preload" href={poppins700} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={poppins400} as="font" type="font/woff2" crossorigin />
     {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
@@ -68,6 +69,20 @@ const imageUrl = new URL(image.src, Astro.site);
         // If the motion script never runs, show everything instead of leaving it hidden.
         setTimeout(() => window.__motionReady || root.classList.remove("motion"), 4000);
         document.addEventListener("astro:after-swap", apply);
+
+        // A cached page can come from an older deploy. Swapping it in would run both versions of the scripts,
+        // so load it normally instead. The loader never resolves, which keeps the router from swapping meanwhile.
+        const build = (doc) => doc.querySelector('meta[name="build"]')?.getAttribute("content");
+        document.addEventListener("astro:before-preparation", (e) => {
+          const load = e.loader;
+          e.loader = async () => {
+            await load();
+            if (e.defaultPrevented || e.signal.aborted || build(e.newDocument) === build(document)) return;
+            if (e.to.href === location.href) location.reload();
+            else location.assign(e.to.href);
+            await new Promise(() => {});
+          };
+        });
       })();
     </script>
     <ClientRouter />

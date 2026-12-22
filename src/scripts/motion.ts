@@ -291,6 +291,8 @@ function teardown() {
 }
 
 export function initMotion() {
+  // Already running from another version of this bundle; two would fight over the same pinned section.
+  if (window.__motionReady) return;
   document.addEventListener("astro:page-load", setup);
   document.addEventListener("astro:before-swap", teardown);
 }
