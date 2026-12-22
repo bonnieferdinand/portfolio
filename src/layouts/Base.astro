@@ -9,13 +9,26 @@ import "lenis/dist/lenis.css";
 import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
+import poppins400 from "@fontsource/poppins/files/poppins-latin-400-normal.woff2?url";
+import poppins700 from "@fontsource/poppins/files/poppins-latin-700-normal.woff2?url";
 import { url } from "../lib/url";
 
 interface Props {
   title: string;
   description: string;
+  image?: { src: string; alt: string };
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
 }
-const { title, description } = Astro.props;
+const {
+  title,
+  description,
+  image = { src: url("og.jpg"), alt: "Bonnie Ferdinand Akbar, product manager and UI/UX designer" },
+  jsonLd,
+  noindex = false,
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const imageUrl = new URL(image.src, Astro.site);
 ---
 
 <!doctype html>
@@ -25,15 +38,29 @@ const { title, description } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Bonnie Ferdinand Akbar" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={image.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" />
+    <link rel="preload" href={poppins700} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={poppins400} as="font" type="font/woff2" crossorigin />
+    {jsonLd && <script is:inline type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
     <link rel="icon" type="image/png" href={url("logo-mark.png")} />
     <script is:inline>
       (() => {
         const root = document.documentElement;
         const apply = () => {
-          root.classList.toggle("dark", localStorage.getItem("theme") === "dark");
+          const dark = localStorage.getItem("theme") === "dark";
+          root.classList.toggle("dark", dark);
+          document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#141012" : "#ffffff");
           // Hide animated content before first paint so it does not flash before GSAP takes over.
           if (matchMedia("(prefers-reduced-motion: no-preference)").matches) root.classList.add("motion");
         };

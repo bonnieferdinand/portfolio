@@ -24,18 +24,8 @@ function hero(fine: boolean, signal: AbortSignal) {
   if (!root) return;
   const title = $("[data-split]", root)!;
   const split = SplitText.create(title, { type: "words,chars", mask: "words" });
-  gsap.set(title, { visibility: "visible" });
-
-  const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
-  tl.from(".hero-kicker", { y: 20, autoAlpha: 0, duration: 0.8 })
-    .from(split.chars, { yPercent: 110, duration: 1, stagger: 0.022 }, "-=0.5")
-    .from(".hero-card", { y: 70, rotate: -5, scale: 0.92, autoAlpha: 0, duration: 1.3 }, "-=0.95")
-    .from([".hero-copy", ".hero-cta", ".hero-now"], { y: 24, autoAlpha: 0, duration: 0.9, stagger: 0.1 }, "-=1")
-    .from(
-      $$(".hero-visual .shape"),
-      { scale: 0, rotate: -40, autoAlpha: 0, duration: 1.1, stagger: 0.12, ease: "back.out(1.6)" },
-      "-=0.9",
-    );
+  gsap.set(title, { opacity: 1 });
+  gsap.from(split.chars, { yPercent: 110, duration: 0.9, stagger: 0.018, ease: "power4.out" });
 
   // Shapes lean toward the cursor, scaled by their depth, to give the hero some parallax.
   if (fine) {
@@ -67,12 +57,12 @@ function hero(fine: boolean, signal: AbortSignal) {
 
 function reveals() {
   // Set the start state first and tween to the resting state, so nothing renders, vanishes, then animates.
-  gsap.set(".reveal", { y: 32, autoAlpha: 0 });
+  gsap.set(".reveal", { y: 32, opacity: 0 });
   ScrollTrigger.batch(".reveal", {
     start: "top 90%",
     once: true,
     onEnter: (els) =>
-      gsap.to(els, { y: 0, autoAlpha: 1, duration: 0.9, ease: "power3.out", stagger: 0.08, overwrite: true }),
+      gsap.to(els, { y: 0, opacity: 1, duration: 0.9, ease: "power3.out", stagger: 0.08, overwrite: true }),
   });
 }
 

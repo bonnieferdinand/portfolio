@@ -118,6 +118,7 @@ const links = [
     toggle?.addEventListener("click", () => {
       const dark = document.documentElement.classList.toggle("dark");
       localStorage.setItem("theme", dark ? "dark" : "light");
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#141012" : "#ffffff");
       syncLabel();
     });
 
