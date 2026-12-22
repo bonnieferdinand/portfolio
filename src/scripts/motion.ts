@@ -43,7 +43,7 @@ function heroParallax(fine: boolean, signal: AbortSignal) {
 
   // Shapes lean toward the cursor, scaled by their depth, to give the hero some parallax.
   if (fine) {
-    const shapes = $$<SVGElement>(".hero-visual .shape").map((el) => ({
+    const shapes = $$(".hero-visual .shape").map((el) => ({
       d: Number(el.dataset.depth ?? 0.3),
       x: gsap.quickTo(el, "x", { duration: 0.9, ease: "power3.out" }),
       y: gsap.quickTo(el, "y", { duration: 0.9, ease: "power3.out" }),
@@ -120,7 +120,7 @@ function jumpTo(top: number) {
 }
 
 function parallaxShapes() {
-  $$<SVGElement>(".shape[data-depth]").forEach((el) => {
+  $$(".shape[data-depth]").forEach((el) => {
     if (el.closest(".hero-visual")) return;
     const d = Number(el.dataset.depth ?? 0.3);
     gsap.fromTo(
@@ -151,14 +151,14 @@ function featureRows() {
       },
     );
   });
-  const second = $(".ds-second");
-  if (second) {
+  // The device drifts against the shapes behind it, which gives the flat cutouts some depth.
+  $$(".feature-media .stage-device, .case-hero .stage-device").forEach((el) => {
     gsap.fromTo(
-      second,
-      { yPercent: 25, rotate: -3 },
-      { yPercent: 0, rotate: 0, ease: "none", scrollTrigger: { trigger: ".ds-block", start: "top bottom", end: "center center", scrub: 0.6 } },
+      el,
+      { y: 28 },
+      { y: -28, ease: "none", scrollTrigger: { trigger: el.closest(".stage"), start: "top bottom", end: "bottom top", scrub: true } },
     );
-  }
+  });
 }
 
 function track(signal: AbortSignal) {

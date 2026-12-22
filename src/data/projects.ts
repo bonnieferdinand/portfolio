@@ -1,23 +1,28 @@
 import type { ImageMetadata } from "astro";
 
-import pmo from "../assets/work/pmo.webp";
-import simlog from "../assets/work/simlog.webp";
-import ppdb from "../assets/work/ppdb.webp";
-import digits from "../assets/work/digits.webp";
-import websiteYpt from "../assets/work/website-ypt.webp";
-import dashboardEducation from "../assets/work/dashboard-education.webp";
-import simkug from "../assets/work/simkug.webp";
-import billingCollection from "../assets/work/billing-collection.webp";
-import digiup from "../assets/work/digiup.webp";
-import beebit from "../assets/work/beebit.webp";
-import dsMetronic from "../assets/work/ds-metronic.webp";
-import dsCuba from "../assets/work/ds-cuba.webp";
-import spocial from "../assets/work/spocial.webp";
-import cetus from "../assets/work/cetus.webp";
-import ceteer from "../assets/work/ceteer.webp";
-import atoor from "../assets/work/atoor.webp";
-import noto from "../assets/work/noto.webp";
-import phili from "../assets/work/phili.webp";
+import pmo from "../assets/devices/pmo.webp";
+import simlog from "../assets/devices/simlog.webp";
+import ppdb from "../assets/devices/ppdb-telkom-schools.webp";
+import digits from "../assets/devices/digits.webp";
+import websiteYpt from "../assets/devices/website-ypt.webp";
+import dashboardEducation from "../assets/devices/dashboard-education.webp";
+import simkug from "../assets/devices/simkug-ts.webp";
+import billingCollection from "../assets/devices/billing-collection.webp";
+import digiup from "../assets/devices/digiup.webp";
+import beebit from "../assets/devices/beebit.webp";
+import metronicColours from "../assets/sheets/metronic-colours.webp";
+import metronicType from "../assets/sheets/metronic-type.webp";
+import metronicButtons from "../assets/sheets/metronic-buttons.webp";
+import metronicInputs from "../assets/sheets/metronic-inputs.webp";
+import cubaType from "../assets/sheets/cuba-type.webp";
+import cubaButtons from "../assets/sheets/cuba-buttons.webp";
+import cubaAlerts from "../assets/sheets/cuba-alerts.webp";
+import spocial from "../assets/devices/spocial.webp";
+import cetus from "../assets/devices/cetus.webp";
+import ceteer from "../assets/devices/ceteer.webp";
+import atoor from "../assets/devices/atoor.webp";
+import noto from "../assets/devices/noto.webp";
+import phili from "../assets/devices/phili.webp";
 import ppdbFlow from "../assets/work/ppdb-flow.webp";
 
 export type Group = "featured" | "company" | "system" | "student";
@@ -36,7 +41,8 @@ export interface Project {
   client: string;
   group: Group;
   image: ImageMetadata;
-  extraImages?: { src: ImageMetadata; alt: string }[];
+  /** Design system pages, grouped by the kit they adapt. */
+  sheets?: { title: string; items: { src: ImageMetadata; alt: string }[] }[];
   imageAlt: string;
   deliverables: string[];
   status: string[];
@@ -233,9 +239,27 @@ export const projects: Project[] = [
     part: "I adapted both UI kits to the foundation's brand and to the apps that use them.",
     client: "Telkom Foundation",
     group: "system",
-    image: dsMetronic,
-    imageAlt: "Typography and colour pages of the Metronic-adapted design system",
-    extraImages: [{ src: dsCuba, alt: "Typography and button pages of the Cuba-adapted design system" }],
+    image: metronicColours,
+    imageAlt: "Colour, typography and button pages of the Metronic-adapted design system",
+    sheets: [
+      {
+        title: "Metronic, for internal apps",
+        items: [
+          { src: metronicColours, alt: "Colour palette with primary, success, danger, info and warning shades" },
+          { src: metronicType, alt: "Typography scale, from the largest heading down" },
+          { src: metronicButtons, alt: "Button styles in every colour and size" },
+          { src: metronicInputs, alt: "Text inputs in each state" },
+        ],
+      },
+      {
+        title: "Cuba, for DigiTS",
+        items: [
+          { src: cubaType, alt: "Heading and display text styles" },
+          { src: cubaButtons, alt: "Button styles by colour and size" },
+          { src: cubaAlerts, alt: "Alert messages in each colour" },
+        ],
+      },
+    ],
     deliverables: ["Design system"],
     status: ["Internal apps", "DigiTS"],
     roles: ["UI/UX designer"],

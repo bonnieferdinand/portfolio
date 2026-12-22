@@ -1,5 +1,7 @@
 ---
+import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
+import hand from "../assets/hand.webp";
 import Shape from "./Shape.astro";
 import { profile } from "../data/profile";
 ---
@@ -10,8 +12,9 @@ import { profile } from "../data/profile";
       class="contact-panel relative isolate overflow-hidden rounded-[2rem] px-6 py-16 sm:rounded-[2.5rem] sm:px-12 sm:py-20 lg:px-20 lg:py-24"
     >
       <div class="contact-glow absolute inset-0 -z-10" aria-hidden="true"></div>
-      <Shape kind="gem" class="absolute -top-10 right-[-3rem] w-44 sm:w-64 lg:right-10 lg:-top-6" depth={0.5} />
-      <Shape kind="blob" tone="peach" class="absolute -bottom-16 -left-10 w-40 opacity-90 sm:w-56" depth={0.3} />
+      <Shape kind="rhomb" class="absolute -top-16 -right-14 -z-[5] w-40 sm:w-64 lg:right-48 lg:-top-24" depth={0.4} />
+      <Shape kind="hill" class="absolute -bottom-32 -left-24 -z-[5] w-72 opacity-60 sm:w-96" depth={0.25} />
+      <Image src={hand} alt="" widths={[300, 600]} sizes="260px" class="contact-hand absolute right-10 -bottom-24 -z-[4] hidden h-auto w-[190px] lg:block xl:right-20" />
 
       <p class="reveal text-sm font-semibold text-[#7a3510]">Open to product and design conversations</p>
       <h2 class="reveal mt-4 max-w-3xl text-[2.1rem] leading-[1.08] font-bold tracking-[-0.03em] text-[#1f2a36] sm:text-5xl lg:text-[3.5rem]">

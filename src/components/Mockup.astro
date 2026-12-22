@@ -1,0 +1,101 @@
+---
+import { Image } from "astro:assets";
+import Shape from "./Shape.astro";
+import devices from "../data/devices.json";
+import type { Project } from "../data/projects";
+import { stages } from "../data/stages";
+
+interface Props {
+  project: Project;
+  /** Width divided by height, on small screens and from 640px up. */
+  aspect?: number;
+  wide?: number;
+  sizes: string;
+  widths?: number[];
+  eager?: boolean;
+  /** Skip the shapes, for thumbnails. */
+  plain?: boolean;
+  alt?: string;
+  class?: string;
+}
+const {
+  project: p,
+  aspect = 1.06,
+  wide = aspect,
+  sizes,
+  widths = [600, 1000, 1600],
+  eager = false,
+  plain = false,
+  alt = p.imageAlt,
+  class: cls = "",
+} = Astro.props;
+const stage = stages[p.slug];
+const [bx, by, bw, bh] = (devices as unknown as Record<string, number[]>)[p.slug];
+const { width: iw, height: ih } = p.image;
+
+// Scale and centre on the device itself, so long shadows can run off the stage without shrinking it.
+function place(a: number) {
+  const fill = plain ? 0.86 : 0.8;
+  const s = Math.min((fill * a) / (bw * iw), fill / (bh * ih));
+  const pct = (n: number) => `${(n * 100).toFixed(2)}%`;
+  const top = stage.ground ? 1 - s * (by + bh) * ih : 0.5 - s * (by + bh / 2) * ih;
+  return { w: pct((s * iw) / a), l: pct((a / 2 - s * (bx + bw / 2) * iw) / a), t: pct(top) };
+}
+const a = place(aspect);
+const b = place(wide);
+---
+
+<div
+  class:list={["stage relative isolate overflow-hidden", cls]}
+  style={`--a:${aspect};--w:${a.w};--l:${a.l};--t:${a.t};--a2:${wide};--w2:${b.w};--l2:${b.l};--t2:${b.t}`}
+>
+  {
+    !plain &&
+      stage.shapes.map((s) => (
+        <Shape
+          kind={s.kind}
+          tone={s.tone}
+          rotate={s.rotate}
+          depth={s.depth}
+          class="absolute"
+          style={`left:${s.at[0]}%;top:${s.at[1]}%;width:${s.at[2]}%`}
+        />
+      ))
+  }
+  <div class:list={["stage-device absolute", stage.ground && "stage-ground"]}>
+    <Image
+      src={p.image}
+      alt={alt}
+      widths={widths}
+      sizes={sizes}
+      loading={eager ? "eager" : "lazy"}
+      fetchpriority={eager ? "high" : undefined}
+      class="block h-auto w-full"
+    />
+  </div>
+</div>
+
+<style>
+  .stage {
+    aspect-ratio: var(--a);
+  }
+  .stage-device {
+    width: var(--w);
+    left: var(--l);
+    top: var(--t);
+  }
+  /* Extra depth below the edge, so the parallax never lifts the stand off the bottom. */
+  .stage-ground {
+    margin-top: 1.75rem;
+  }
+  @media (min-width: 640px) {
+    .stage {
+      aspect-ratio: var(--a2);
+    }
+    .stage-device {
+      width: var(--w2);
+      left: var(--l2);
+      top: var(--t2);
+    }
+  }
+</style>

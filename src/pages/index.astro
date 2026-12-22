@@ -3,11 +3,18 @@ import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import Base from "../layouts/Base.astro";
 import Shape from "../components/Shape.astro";
-import portrait from "../assets/portrait.webp";
-import lecturer from "../assets/work/lecturer.webp";
-import mentor from "../assets/work/mentor.webp";
+import Mockup from "../components/Mockup.astro";
+import Sheets from "../components/Sheets.astro";
+import portrait from "../assets/portrait-suit.webp";
+import figma from "../assets/tool-figma.webp";
+import framer from "../assets/tool-framer.webp";
+import figmaAcademy from "../assets/teaching/figma-academy.webp";
+import learnFigma from "../assets/teaching/learn-figma.webp";
+import fundamentals from "../assets/teaching/fundamentals.webp";
+import siAcademy from "../assets/teaching/si-academy.webp";
 import { byGroup } from "../data/projects";
 import { experience, awards, publications, certifications, education, skills, organisations, profile } from "../data/profile";
+import { stages } from "../data/stages";
 import { url } from "../lib/url";
 
 const featured = byGroup("featured");
@@ -65,25 +72,33 @@ const student = byGroup("student");
         </div>
       </div>
 
-      <div class="hero-visual relative mx-auto w-full max-w-[520px]">
-        <Shape kind="gem" class="absolute -top-8 -left-10 z-10 w-28 sm:w-36" depth={0.6} />
-        <Shape kind="pill" class="absolute -right-6 bottom-24 z-10 w-28 sm:-right-10 sm:w-40" depth={0.9} />
-        <Shape kind="blob" tone="peach" class="absolute -bottom-10 -left-6 z-0 w-36 sm:w-44" depth={0.35} />
-        <div class="hero-card frame relative z-[1] overflow-hidden rounded-[2.5rem] border border-line shadow-[0_40px_80px_-40px_rgb(200_16_46/0.45)]">
+      <div class="hero-visual relative mx-auto w-full max-w-[500px]">
+        <Shape kind="pill" class="absolute top-[6%] left-[2%] w-[17%]" depth={0.5} />
+        <Shape kind="ball" class="absolute top-[4%] right-[14%] w-[9%]" depth={1} />
+        {/* The bottom curve of this box is the disc's own edge, so the portrait stands inside it. */}
+        <div class="hero-card relative aspect-[1/1.2] overflow-hidden">
+          <div class="hero-disc absolute inset-x-0 bottom-0 aspect-square rounded-full" aria-hidden="true"></div>
           <Image
             src={portrait}
-            alt="Bonnie Ferdinand Akbar in graduation robes, smiling, with tags for UI/UX designer, system analyst and graphic designer"
-            widths={[480, 720, 880]}
-            sizes="(min-width: 1024px) 520px, 90vw"
+            alt="Bonnie Ferdinand Akbar in a dark suit, one hand on the lapel"
+            widths={[480, 800, 1300]}
+            sizes="(min-width: 1024px) 440px, 78vw"
             loading="eager"
             fetchpriority="high"
-            class="h-auto w-full"
+            class="absolute bottom-0 left-[7%] h-auto w-[86%]"
           />
         </div>
-        {/* The photo already carries three role chips; this adds the current one in the same style. */}
-        <p class="hero-chip absolute bottom-[7%] left-[6%] z-[2] flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[0.65rem] font-semibold text-[#1f2a36] shadow-[0_10px_24px_-10px_rgb(31_42_54/0.45)] sm:px-4 sm:text-xs">
-          <Icon name="ph:rocket-launch-duotone" class="size-4 text-[#c8102e]" aria-hidden="true" />
-          Product Manager
+        <Shape kind="rhomb" class="absolute right-[-4%] bottom-[2%] z-10 w-[24%]" depth={0.8} />
+        <span class="hero-chip hero-tool top-[42%] left-[-3%] bg-[#04040f]" style="--d:.55s"><Image src={figma} alt="Figma" width={128} /></span>
+        <span class="hero-chip hero-tool top-[24%] right-[1%] bg-white" style="--d:.65s"><Image src={framer} alt="Framer" width={128} /></span>
+        <p class="hero-chip hero-role top-[58%] right-[-3%]" style="--d:.75s">
+          <Icon name="desktop-computer" class="size-4" aria-hidden="true" /> UI/UX Designer
+        </p>
+        <p class="hero-chip hero-role top-[70%] left-[-2%]" style="--d:.85s">
+          <Icon name="bar-chart" class="size-4" aria-hidden="true" /> System Analyst
+        </p>
+        <p class="hero-chip hero-role hero-role-now bottom-[3%] left-[22%]" style="--d:.95s">
+          <Icon name="ph:rocket-launch-duotone" class="size-5 text-[#c8102e]" aria-hidden="true" /> Product Manager
         </p>
       </div>
     </div>
@@ -96,7 +111,9 @@ const student = byGroup("student");
         class="now-panel relative isolate overflow-hidden rounded-[2rem] px-6 py-12 sm:rounded-[2.5rem] sm:px-12 sm:py-16 lg:grid lg:grid-cols-[1fr_1fr] lg:gap-16 lg:px-16"
       >
         <div class="now-bg absolute inset-0 -z-10" aria-hidden="true"></div>
-        <Shape kind="blob" class="absolute -bottom-24 -left-16 -z-[5] hidden w-64 lg:block" depth={0.25} />
+        <Shape kind="hill" class="absolute -bottom-28 -left-20 -z-[5] hidden w-[26rem] opacity-90 lg:block" depth={0.25} />
+        <Shape kind="hill" tone="peach" class="absolute -bottom-36 left-40 -z-[5] hidden w-[26rem] lg:block" depth={0.4} />
+        <Shape kind="ball" class="absolute bottom-40 left-[30%] -z-[5] hidden w-10 lg:block" depth={1} />
         <div>
           <p class="reveal text-sm font-semibold text-[#7a3510]">Right now</p>
           <h2 id="now-title" class="reveal mt-3 text-3xl leading-[1.1] font-bold tracking-[-0.03em] text-[#1f2a36] sm:text-4xl">
@@ -144,28 +161,26 @@ const student = byGroup("student");
               <a
                 href={url(`work/${p.slug}/`)}
                 class:list={[
-                  "feature-media group frame relative block overflow-hidden rounded-[2rem] border border-line lg:col-span-7",
+                  "feature-media group relative block overflow-hidden rounded-[2rem] lg:col-span-7",
                   i % 2 === 1 && "lg:order-2",
                 ]}
                 aria-label={`${p.name} project`}
               >
-                <Image
-                  src={p.image}
-                  alt={p.imageAlt}
-                  widths={[600, 900, 1200]}
-                  sizes="(min-width: 1024px) 700px, 92vw"
-                  class="feature-img aspect-[1.06] w-full object-cover transition-transform duration-700 ease-(--ease-out-soft) group-hover:scale-[1.03]"
-                  transition:name={`img-${p.slug}`}
-                />
+                <div transition:name={`img-${p.slug}`}>
+                  <Mockup project={p} aspect={1.12} widths={[700, 1100, 1700]} sizes="(min-width: 1024px) 760px, 100vw" />
+                </div>
               </a>
               <div class:list={["lg:col-span-5", i % 2 === 1 && "lg:order-1"]}>
                 <p class="flex items-baseline gap-3 text-sm text-muted">
                   <span class="font-serif text-xl text-brand-ink italic">0{i + 1}</span>
                   {p.client}
                 </p>
-                <h3 class="mt-3 text-2xl font-bold tracking-[-0.025em] sm:text-3xl" transition:name={`title-${p.slug}`}>
-                  {p.name}
-                </h3>
+                <div class="mt-3 flex items-center gap-3">
+                  <Icon name={stages[p.slug].icon} class="size-9 shrink-0" aria-hidden="true" />
+                  <h3 class="text-2xl font-bold tracking-[-0.025em] sm:text-3xl" transition:name={`title-${p.slug}`}>
+                    {p.name}
+                  </h3>
+                </div>
                 <p class="mt-4 text-base sm:text-[1.05rem] leading-relaxed text-muted">{p.tagline}</p>
                 <ul class="mt-6 flex flex-wrap gap-2" aria-label="Roles">
                   {p.roles.map((r) => (
@@ -206,22 +221,16 @@ const student = byGroup("student");
               company.map((p) => (
                 <li class="w-[78vw] max-w-[420px] shrink-0 snap-start sm:w-[400px]">
                   <a href={url(`work/${p.slug}/`)} class="track-card group block">
-                    <div class="frame overflow-hidden rounded-[1.75rem] border border-line">
-                      <Image
-                        src={p.image}
-                        alt={p.imageAlt}
-                        widths={[420, 640, 840]}
-                        sizes="420px"
-                        class="aspect-[1.06] w-full object-cover transition-transform duration-700 ease-(--ease-out-soft) group-hover:scale-[1.04]"
-                        transition:name={`img-${p.slug}`}
-                      />
+                    <div class="overflow-hidden rounded-[1.75rem]" transition:name={`img-${p.slug}`}>
+                      <Mockup project={p} widths={[500, 800, 1100]} sizes="480px" />
                     </div>
                     <div class="mt-5 flex items-start justify-between gap-4">
                       <div>
                         <p class="text-sm text-muted">{p.client}</p>
-                        <h4 class="mt-1 text-lg font-semibold tracking-tight" transition:name={`title-${p.slug}`}>
-                          {p.name}
-                        </h4>
+                        <div class="mt-1 flex items-center gap-2">
+                          <Icon name={stages[p.slug].icon} class="size-6 shrink-0" aria-hidden="true" />
+                          <h4 class="text-lg font-semibold tracking-tight" transition:name={`title-${p.slug}`}>{p.name}</h4>
+                        </div>
                         <p class="mt-2 text-[0.95rem] leading-relaxed text-muted">{p.tagline}</p>
                       </div>
                       <span class="mt-1 grid size-11 shrink-0 place-items-center rounded-full border border-line text-ink transition-[background-color,color,border-color,transform] duration-300 group-hover:-rotate-45 group-hover:border-brand group-hover:bg-brand group-hover:text-white">
@@ -241,7 +250,7 @@ const student = byGroup("student");
     <div class="container-x mt-24 sm:mt-32">
       <a
         href={url(`work/${system.slug}/`)}
-        class="ds-block group relative isolate block overflow-hidden rounded-[2rem] border border-line bg-surface p-6 sm:rounded-[2.5rem] sm:p-10 lg:p-14"
+        class="ds-block group relative isolate block overflow-hidden rounded-[2rem] border border-line bg-surface p-6 sm:rounded-[2.5rem] sm:p-10 lg:py-6 lg:pr-6 lg:pl-14"
       >
         <div class="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-center lg:gap-12">
           <div>
@@ -259,17 +268,8 @@ const student = byGroup("student");
               />
             </span>
           </div>
-          <div class="ds-stack relative">
-            <div class="frame overflow-hidden rounded-2xl border border-line shadow-[0_30px_60px_-36px_rgb(31_42_54/0.45)]">
-              <Image src={system.image} alt={system.imageAlt} widths={[700, 1100]} sizes="(min-width:1024px) 640px, 90vw" class="w-full" transition:name={`img-${system.slug}`} />
-            </div>
-            {
-              system.extraImages?.map((x) => (
-                <div class="ds-second frame mt-4 overflow-hidden rounded-2xl border border-line lg:absolute lg:-bottom-16 lg:-left-10 lg:mt-0 lg:w-[70%] lg:shadow-[0_30px_60px_-30px_rgb(31_42_54/0.5)]">
-                  <Image src={x.src} alt={x.alt} widths={[500, 800]} sizes="(min-width:1024px) 460px, 90vw" class="w-full" />
-                </div>
-              ))
-            }
+          <div class="ds-stack" transition:name={`img-${system.slug}`}>
+            <Sheets project={system} sizes="(min-width: 1024px) 320px, 45vw" class="rounded-[1.5rem]" />
           </div>
         </div>
       </a>
@@ -289,15 +289,9 @@ const student = byGroup("student");
             <li class="border-b border-line">
               <a
                 href={url(`work/${p.slug}/`)}
-                class="student-row group grid grid-cols-[72px_1fr] items-center gap-4 py-5 sm:grid-cols-[1fr_auto] sm:gap-8 sm:py-7"
+                class="student-row group grid grid-cols-[84px_1fr] items-center gap-4 py-5 sm:grid-cols-[116px_1fr_auto] sm:gap-8 sm:py-6"
               >
-                <Image
-                  src={p.image}
-                  alt=""
-                  widths={[160]}
-                  sizes="72px"
-                  class="frame aspect-square w-[72px] rounded-xl border border-line object-cover sm:hidden"
-                />
+                <Mockup project={p} aspect={1} wide={1.25} plain alt="" widths={[160, 320]} sizes="140px" class="rounded-2xl" />
                 <div class="min-w-0">
                   <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
                     <h4
@@ -470,8 +464,11 @@ const student = byGroup("student");
       </h2>
       <div class="mt-14 grid gap-14 lg:grid-cols-12 lg:gap-10">
         <article class="lg:col-span-7">
-          <div class="frame overflow-hidden rounded-[2rem] border border-line">
-            <Image src={lecturer} alt="Slides and a recorded Figma class from the Human-Computer Interaction guest lecture" widths={[700, 1100]} sizes="(min-width:1024px) 720px, 92vw" class="w-full" />
+          <div class="stage teach-stage relative isolate aspect-[1.35] overflow-hidden rounded-[2rem]">
+            <Shape kind="pill" class="absolute top-[-12%] right-[16%] w-[22%]" depth={0.4} />
+            <Shape kind="ball" class="absolute bottom-[8%] left-[5%] w-[9%]" depth={0.9} />
+            <Image src={figmaAcademy} alt="Opening slide of my Figma Academy class" widths={[600, 1000, 1400]} sizes="(min-width:1024px) 520px, 72vw" class="teach-card absolute top-[14%] left-[6%] w-[74%] -rotate-3" />
+            <Image src={learnFigma} alt="Poster for my Learn Figma guest lecture in the Human-Computer Interaction course, 25 June 2023" widths={[400, 800]} sizes="(min-width:1024px) 300px, 42vw" class="teach-card absolute right-[6%] bottom-[9%] w-[42%] rotate-3" />
           </div>
           <h3 class="mt-7 text-xl font-semibold tracking-tight">External university lecturer</h3>
           <p class="mt-3 max-w-xl leading-relaxed text-muted">
@@ -481,8 +478,11 @@ const student = byGroup("student");
           </p>
         </article>
         <article class="lg:col-span-5 lg:mt-40">
-          <div class="frame overflow-hidden rounded-[2rem] border border-line">
-            <Image src={mentor} alt="An online UI/UX fundamentals session and its event poster" widths={[600, 900]} sizes="(min-width:1024px) 500px, 92vw" class="w-full" />
+          <div class="stage teach-stage relative isolate aspect-[1.1] overflow-hidden rounded-[2rem]">
+            <Shape kind="octagon" class="absolute top-[-10%] left-[-10%] w-[46%]" depth={0.4} />
+            <Shape kind="nut" class="absolute right-[5%] bottom-[8%] w-[16%]" depth={0.9} />
+            <Image src={siAcademy} alt="Poster for my UI/UX Fundamentals session at SI Academy" widths={[400, 800]} sizes="(min-width:1024px) 300px, 56vw" class="teach-card absolute top-[9%] right-[8%] w-[58%] rotate-3" />
+            <Image src={fundamentals} alt="Opening slide of the UI/UX Fundamentals session" widths={[400, 800]} sizes="(min-width:1024px) 300px, 60vw" class="teach-card absolute bottom-[10%] left-[7%] w-[62%] -rotate-3" />
           </div>
           <h3 class="mt-7 text-xl font-semibold tracking-tight">Organisation and competition mentor</h3>
           <p class="mt-3 leading-relaxed text-muted">
@@ -564,7 +564,46 @@ const student = byGroup("student");
   .now-bg {
     background: linear-gradient(115deg, #fff1e4 0%, #ffd6b3 50%, #ffb37c 100%);
   }
+  .hero-card {
+    border-radius: 0 0 50% 50% / 0 0 41.67% 41.67%;
+  }
+  .hero-disc {
+    background: linear-gradient(160deg, #ffc88f 0%, #ff9d4d 60%, #ff8a3c 100%);
+    box-shadow: inset 0 0 60px rgb(255 255 255 / 0.55);
+  }
+  .hero-chip {
+    position: absolute;
+    z-index: 20;
+    animation-delay: var(--d);
+  }
+  .hero-tool {
+    width: 15%;
+    overflow: hidden;
+    border-radius: 999px;
+    box-shadow: 0 14px 30px -12px rgb(31 26 28 / 0.5);
+  }
+  .hero-role {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    border-radius: 999px;
+    background: #fff;
+    padding: 0.5rem 0.9rem;
+    color: #1f2a36;
+    font-size: 0.75rem;
+    font-weight: 600;
+    box-shadow: 0 14px 30px -12px rgb(31 26 28 / 0.45);
+  }
+  .hero-role-now {
+    font-size: 0.875rem;
+    padding: 0.65rem 1.15rem;
+  }
+  .teach-card {
+    border-radius: 0.9rem;
+    box-shadow: 0 24px 50px -24px rgb(31 26 28 / 0.55);
+  }
   .track-viewport {
+    scroll-padding-inline: 1.25rem;
     scroll-snap-type: x mandatory;
     scrollbar-width: thin;
   }

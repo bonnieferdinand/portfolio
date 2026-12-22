@@ -1,9 +1,11 @@
 ---
-import { getImage, Image } from "astro:assets";
+import { Image } from "astro:assets";
 import { Icon } from "astro-icon/components";
 import Base from "../../layouts/Base.astro";
-import Shape from "../../components/Shape.astro";
+import Mockup from "../../components/Mockup.astro";
+import Sheets from "../../components/Sheets.astro";
 import { projects, type Project } from "../../data/projects";
+import { stages } from "../../data/stages";
 import { url } from "../../lib/url";
 
 export function getStaticPaths() {
@@ -26,10 +28,9 @@ const facts: { label: string; items: string[] }[] = [
   ...(p.award ? [{ label: "Award", items: [p.award] }] : []),
 ];
 const confidential = p.status.includes("Confidential");
-const share = await getImage({ src: p.image, width: 1200, height: 630, fit: "cover", format: "jpg" });
 ---
 
-<Base title={`${p.name} · Bonnie Ferdinand Akbar`} description={p.tagline} image={{ src: share.src, alt: p.imageAlt }}>
+<Base title={`${p.name} · Bonnie Ferdinand Akbar`} description={p.tagline} image={{ src: url(`og/${p.slug}.jpg`), alt: p.imageAlt }}>
   <article class="relative overflow-hidden pt-28 sm:pt-36">
     <div class="case-wash absolute inset-x-0 top-0 -z-10 h-[620px]" aria-hidden="true"></div>
     <div class="container-x">
@@ -43,6 +44,7 @@ const share = await getImage({ src: p.image, width: 1200, height: 630, fit: "cov
 
       <div class="mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end">
         <div>
+          <Icon name={stages[p.slug].icon} class="mb-5 size-12 sm:size-14" aria-hidden="true" />
           <p class="text-sm text-muted">{p.client}</p>
           <h1
             class="mt-3 text-[2.2rem] leading-[1.05] font-bold tracking-[-0.035em] sm:text-5xl lg:text-[3.5rem]"
@@ -54,20 +56,14 @@ const share = await getImage({ src: p.image, width: 1200, height: 630, fit: "cov
         <p class="text-base leading-relaxed text-muted sm:text-lg">{p.tagline}</p>
       </div>
 
-      <div class="relative mt-12 sm:mt-16">
-        <Shape kind="gem" class="absolute -top-10 -right-4 z-10 w-24 sm:-right-8 sm:w-32" depth={0.5} />
-        <div class="case-hero frame overflow-hidden rounded-[2rem] border border-line sm:rounded-[2.5rem]">
-          <Image
-            src={p.image}
-            alt={p.imageAlt}
-            widths={[700, 1100, 1600]}
-            sizes="(min-width: 1240px) 1144px, 92vw"
-            loading="eager"
-            fetchpriority="high"
-            class="max-h-[78vh] w-full object-contain"
-            transition:name={`img-${p.slug}`}
-          />
-        </div>
+      <div class="case-hero mt-12 overflow-hidden rounded-[2rem] sm:mt-16 sm:rounded-[2.5rem]" transition:name={`img-${p.slug}`}>
+        {
+          p.sheets ? (
+            <Sheets project={p} sizes="(min-width: 1240px) 540px, 45vw" eager class="sm:aspect-[1.7]" />
+          ) : (
+            <Mockup project={p} aspect={1.06} wide={1.8} widths={[800, 1300, 2000]} sizes="(min-width: 1240px) 1100px, 100vw" eager />
+          )
+        }
       </div>
 
       <div class="mt-16 grid gap-14 sm:mt-24 lg:grid-cols-12 lg:gap-12">
@@ -136,15 +132,21 @@ const share = await getImage({ src: p.image, width: 1200, height: 630, fit: "cov
       }
 
       {
-        p.extraImages && (
-          <div class="mt-16 space-y-6">
-            {p.extraImages.map((x) => (
-              <div class="frame overflow-hidden rounded-[2rem] border border-line">
-                <Image src={x.src} alt={x.alt} widths={[700, 1100, 1600]} sizes="92vw" class="w-full" />
-              </div>
-            ))}
-          </div>
-        )
+        p.sheets?.map((g) => (
+          <section class="mt-20 sm:mt-28">
+            <h2 class="text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
+              {g.title}
+              <span class="dot" />
+            </h2>
+            <div class="mt-8 grid gap-5 sm:grid-cols-2 sm:gap-6">
+              {g.items.map((x, i) => (
+                <div class:list={["frame overflow-hidden rounded-[1.5rem] border border-line", g.items.length % 2 === 1 && i === 0 && "sm:col-span-2"]}>
+                  <Image src={x.src} alt={x.alt} widths={[600, 1000, 1400]} sizes="(min-width: 640px) 48vw, 92vw" class="w-full" />
+                </div>
+              ))}
+            </div>
+          </section>
+        ))
       }
 
       <a
