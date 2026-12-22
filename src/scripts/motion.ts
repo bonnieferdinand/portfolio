@@ -115,8 +115,9 @@ function smoothScroll(signal: AbortSignal) {
 }
 
 function jumpTo(top: number) {
-  if (lenis) lenis.scrollTo(top, { immediate: true, force: true });
-  else window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
+  lenis?.scrollTo(top, { immediate: true, force: true });
+  // Lenis ignores a target it believes it already reached, so make sure the page really is there.
+  if (Math.abs(scrollY - top) > 1) window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
 }
 
 function parallaxShapes() {
@@ -176,20 +177,30 @@ function track(signal: AbortSignal) {
   const oldHint = hint?.textContent;
   if (hint) hint.textContent = "Keep scrolling";
 
-  const tween = gsap.to(list, {
-    x: () => -distance(),
-    ease: "none",
-    force3D: true,
-    scrollTrigger: {
-      trigger: section,
-      pin,
-      start: "top top",
-      end: () => `+=${distance()}`,
-      // Lenis already smooths the scroll; a second delay here makes the cards trail behind it.
-      scrub: true,
-      invalidateOnRefresh: true,
+  gsap.set(list, { x: 0, force3D: true });
+  const setX = gsap.quickSetter(list, "x", "px") as (x: number) => void;
+  let start = 0;
+  let span = 0;
+  // ScrollTrigger rounds to whole pixels, which makes the strip tick as it slows down, so read Lenis's exact position.
+  // Lenis skips some instant jumps, so fall back to the real position when the two disagree.
+  let last = NaN;
+  const place = () => {
+    const exact = lenis?.animatedScroll ?? scrollY;
+    const x = -gsap.utils.clamp(0, span, (Math.abs(exact - scrollY) < 2 ? exact : scrollY) - start);
+    if (x !== last) setX((last = x));
+  };
+  ScrollTrigger.create({
+    trigger: section,
+    pin,
+    start: "top top",
+    end: () => `+=${distance()}`,
+    onRefresh: (self) => {
+      start = self.start;
+      span = self.end - self.start;
+      place();
     },
   });
+  gsap.ticker.add(place);
 
   // Load and decode the cards while the strip is still two screens away, so none decode mid-scroll.
   ScrollTrigger.create({
@@ -208,16 +219,14 @@ function track(signal: AbortSignal) {
     "focusin",
     (e) => {
       const card = (e.target as HTMLElement).closest("li");
-      const st = tween.scrollTrigger;
-      if (!card || !st) return;
-      const target = Math.min(distance(), Math.max(0, card.offsetLeft - innerWidth * 0.2));
-      const progress = distance() ? target / distance() : 0;
-      jumpTo(st.start + (st.end - st.start) * progress);
+      if (!card) return;
+      jumpTo(start + gsap.utils.clamp(0, span, card.offsetLeft - innerWidth * 0.2));
     },
     { signal },
   );
 
   return () => {
+    gsap.ticker.remove(place);
     if (hint && oldHint) hint.textContent = oldHint;
   };
 }

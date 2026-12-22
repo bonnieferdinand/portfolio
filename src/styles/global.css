@@ -162,8 +162,10 @@
 }
 
 /* Start state for what GSAP animates in. Opacity, not visibility, so screen readers and find-in-page still reach it. */
-html.motion :is(.reveal, .hero-title) {
-  opacity: 0;
+@media (prefers-reduced-motion: no-preference) {
+  html.motion :is(.reveal, .hero-title) {
+    opacity: 0;
+  }
 }
 
 /* The rest of the hero enters in CSS from the first paint, without waiting for fonts or scripts.
