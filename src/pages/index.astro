@@ -602,6 +602,15 @@ const student = byGroup("student");
     border-radius: 0.9rem;
     box-shadow: 0 24px 50px -24px rgb(31 26 28 / 0.55);
   }
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .track {
+      will-change: transform;
+    }
+    /* Keeps the heading clear of the fixed header on short screens. */
+    .track-pin {
+      padding-top: 5.5rem;
+    }
+  }
   .track-viewport {
     scroll-padding-inline: 1.25rem;
     scroll-snap-type: x mandatory;

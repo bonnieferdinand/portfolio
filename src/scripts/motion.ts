@@ -121,7 +121,8 @@ function jumpTo(top: number) {
 
 function parallaxShapes() {
   $$(".shape[data-depth]").forEach((el) => {
-    if (el.closest(".hero-visual")) return;
+    // The strip already moves as one layer; shapes turning inside it would force a repaint on every frame.
+    if (el.closest(".hero-visual, [data-track]")) return;
     const d = Number(el.dataset.depth ?? 0.3);
     gsap.fromTo(
       el,
@@ -178,14 +179,28 @@ function track(signal: AbortSignal) {
   const tween = gsap.to(list, {
     x: () => -distance(),
     ease: "none",
+    force3D: true,
     scrollTrigger: {
       trigger: section,
       pin,
       start: "top top",
       end: () => `+=${distance()}`,
-      scrub: 0.8,
+      // Lenis already smooths the scroll; a second delay here makes the cards trail behind it.
+      scrub: true,
       invalidateOnRefresh: true,
     },
+  });
+
+  // Load and decode the cards while the strip is still two screens away, so none decode mid-scroll.
+  ScrollTrigger.create({
+    trigger: section,
+    start: "top 300%",
+    once: true,
+    onEnter: () =>
+      $$<HTMLImageElement>("img", list).forEach((img) => {
+        img.loading = "eager";
+        img.decode().catch(() => {});
+      }),
   });
 
   // Keyboard users tab through cards that sit off-screen while pinned, so scroll the page to each one.
